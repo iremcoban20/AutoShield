@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: autoshield_postgres
+    environment:
+      POSTGRES_DB: autoshield_management
+      POSTGRES_USER: autoshield_user
+      POSTGRES_PASSWORD: ShieldPassword123!
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - shield_net
+
+  backend:
+    build: .
+    container_name: autoshield_backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/autoshield_management
+    networks:
+      - shield_net
+
+volumes:
+  postgres_data:
+
+networks:
+  shield_net:
+    driver: bridge
